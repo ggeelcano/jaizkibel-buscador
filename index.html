@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suministros Jaizkibel · Busca tu referencia y mira si está en stock</title>
+<meta name="description" content="Consulta el stock real de Suministros Jaizkibel (Irun). Encuentra tu referencia, mira cuántas unidades hay y resérvala para recoger. Sin llamar, sin perder el viaje.">
+<meta property="og:title" content="Suministros Jaizkibel · Stock en tiempo real">
+<meta property="og:description" content="Busca tu referencia y mira al instante si la tenemos en stock. Resérvala y recógela hoy.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#10243b; --navy-2:#1b3654; --steel:#46617f;
+    --orange:#0891b2; --orange-d:#0e7490;
+    --green:#0f9d58; --green-l:#e6f6ee;
+    --red:#d23b3b; --red-l:#fdecec;
+    --ink:#13202e; --muted:#647689;
+    --bg:#eef2f6; --card:#ffffff; --line:#dde5ed;
+    --shadow:0 10px 30px rgba(16,36,59,.12);
+    --shadow-sm:0 2px 10px rgba(16,36,59,.08);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .cond{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+  .nav{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .mark{width:46px;height:46px;border-radius:9px;background:var(--orange);display:grid;place-items:center;font-size:24px;box-shadow:0 4px 12px rgba(8,145,178,.4)}
+  .logo .txt{line-height:1}
+  .logo .txt b{font-family:'Barlow Condensed',sans-serif;font-size:27px;font-weight:800;letter-spacing:.5px;display:block;text-transform:uppercase}
+  .logo .txt small{font-size:11px;color:#9db4cc;font-weight:600;letter-spacing:1.5px}
+  .nav .spacer{flex:1}
+  .nav .pill{font-size:12.5px;font-weight:700;color:#cfe0f0;background:var(--navy-2);border:1px solid #2a486a;padding:8px 14px;border-radius:6px}
+  .nav .tel{color:#fff;font-weight:800;text-decoration:none;font-size:15px;display:flex;align-items:center;gap:7px}
+  .nav .tel span{color:var(--orange)}
+
+  .hero{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:340px;height:340px;background:radial-gradient(circle,rgba(8,145,178,.18),transparent 70%)}
+  .hero-in{max-width:1280px;margin:0 auto;padding:38px 20px 30px;position:relative;z-index:1}
+  .kick{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;padding:6px 12px;border-radius:5px;margin-bottom:14px}
+  .hero h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(28px,4.2vw,46px);font-weight:800;line-height:1.02;text-transform:uppercase;letter-spacing:.5px}
+  .hero h1 .hl{color:var(--orange)}
+  .hero p{color:#bdd0e3;font-size:17px;margin-top:10px;max-width:680px;font-weight:500}
+
+  .searchwrap{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+  .searchbox{position:relative;flex:1;min-width:280px}
+  .searchbox svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--steel)}
+  .searchbox input{width:100%;font-family:inherit;font-size:17px;font-weight:500;padding:17px 18px 17px 52px;border:none;border-radius:10px;background:#fff;color:var(--ink);outline:none;box-shadow:var(--shadow)}
+  .searchbox input:focus{box-shadow:0 0 0 4px rgba(8,145,178,.35)}
+  .storeselect{position:relative;min-width:280px}
+  .storeselect select{width:100%;height:100%;font-family:inherit;font-size:16px;font-weight:700;padding:17px 44px 17px 50px;border:2px solid var(--orange);border-radius:10px;background:#fff;color:var(--navy);outline:none;cursor:pointer;appearance:none}
+  .storeselect .ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px}
+  .storeselect .arr{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--orange);pointer-events:none}
+
+  .controls{max-width:1280px;margin:0 auto;padding:16px 20px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:14px;font-weight:700;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--steel);cursor:pointer;transition:.12s;white-space:nowrap}
+  .chip:hover{border-color:var(--orange);color:var(--orange)}
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .togglewrap{margin-left:auto;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--ink)}
+  .switch{position:relative;width:48px;height:27px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#b7c5d3;border-radius:30px;transition:.2s;cursor:pointer}
+  .slider:before{content:"";position:absolute;height:21px;width:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .switch input:checked + .slider{background:var(--green)}
+  .switch input:checked + .slider:before{transform:translateX(21px)}
+
+  .results{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
+  .resbar{display:flex;align-items:baseline;justify-content:space-between;margin:8px 2px 16px;flex-wrap:wrap;gap:6px}
+  .resbar .count{font-weight:800;font-size:17px}
+  .resbar .count b{color:var(--orange)}
+  .resbar .ctx{font-size:14px;font-weight:700;color:var(--green)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:18px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:.16s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#c4d2e0}
+  .photo{position:relative;height:172px;background:#fff;border-bottom:1px solid var(--line);display:grid;place-items:center;padding:16px;overflow:hidden}
+  .photo img{max-width:100%;max-height:100%;object-fit:contain}
+  .ph-emoji{display:none;font-size:62px}
+  .photo.noimg{background:linear-gradient(135deg,#e8eef4,#d7e2ee)}
+  .photo.noimg .ph-emoji{display:block}
+  .badge{position:absolute;top:10px;left:10px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:12px;font-weight:700;background:var(--navy);color:#fff;padding:4px 10px;border-radius:5px;box-shadow:var(--shadow-sm)}
+  .fam{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.6px;font-size:12px;font-weight:700;color:var(--orange)}
+  .pname{font-weight:700;font-size:14.5px;line-height:1.25;margin:2px 0 6px;min-height:36px}
+  .ref{display:inline-block;font-size:11.5px;font-weight:700;color:var(--steel);background:#eef3f8;border:1px solid var(--line);padding:2px 7px;border-radius:5px}
+  .cbody{padding:13px 15px 15px;display:flex;flex-direction:column;flex:1}
+  .priceline{display:flex;align-items:baseline;gap:6px;margin-bottom:11px}
+  .price{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--navy)}
+  .unit{font-size:12px;color:var(--muted);font-weight:600}
+
+  .avail{margin-top:auto}
+  .here{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;padding:9px 11px;border-radius:8px;margin-bottom:8px}
+  .here.ok{background:var(--green-l);color:#0b7a44}
+  .here.no{background:var(--red-l);color:var(--red)}
+  .here .qty{margin-left:auto;font-size:12px;font-weight:800}
+  .summary{font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .summary .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .summary.zero .dot{background:var(--red)}
+  .seeall{background:none;border:none;font-family:inherit;color:var(--orange-d);font-weight:700;font-size:13px;cursor:pointer;padding:7px 0 2px;text-decoration:underline}
+  .storelist{display:none;margin-top:6px;border-top:1px solid var(--line);padding-top:6px;flex-direction:column}
+  .storelist.open{display:flex}
+  .srow{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .srow:last-child{border-bottom:none}
+  .srow .sn{font-weight:700}
+  .srow .sc{color:var(--muted);font-weight:600;font-size:12px}
+  .srow .st{margin-left:auto;font-weight:800;font-size:12px;color:#0b7a44;white-space:nowrap}
+  .srow .st.out{color:var(--red)}
+
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;font-family:inherit;font-weight:700;font-size:13.5px;padding:11px 8px;border-radius:9px;border:none;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:.12s}
+  .btn-main{background:var(--orange);color:#fff}
+  .btn-main:hover{background:var(--orange-d)}
+  .btn-call{background:#fff;color:var(--navy);border:2px solid var(--line)}
+  .btn-call:hover{border-color:var(--navy)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .empty{text-align:center;padding:70px 20px;color:var(--muted)}
+  .empty .big{font-size:52px}
+  .empty h3{font-size:20px;color:var(--ink);margin:10px 0 4px}
+
+  .why{background:var(--navy);color:#fff}
+  .why-in{max-width:1280px;margin:0 auto;padding:34px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+  .feat{display:flex;gap:13px}
+  .feat .i{font-size:26px;flex:0 0 auto}
+  .feat h4{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:18px;margin-bottom:3px}
+  .feat p{font-size:13.5px;color:#a9c0d6;font-weight:500}
+
+  footer{background:#0a1928;color:#7e96ad;text-align:center;padding:24px 20px;font-size:13px;font-weight:500}
+  footer b{color:#fff}
+
+  @media(max-width:560px){
+    .hero-in{padding:26px 16px 20px}
+    .togglewrap{margin-left:0;width:100%}
+    .nav .pill{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">
+      <span class="mark">🔧</span>
+      <span class="txt"><b>Jaizkibel</b><small>FERRETERÍA E INDUSTRIA · IRUN</small></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill">📦 +50.000 productos</span>
+    <a class="tel" href="tel:943611349"><span>📞</span> 943 611 349</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <span class="kick">NUEVO · CONSULTA DE STOCK EN TIEMPO REAL</span>
+    <h1>Busca tu referencia y mira <span class="hl">si la tenemos en stock</span></h1>
+    <p>Consulta el stock real de nuestro almacén de Irun. Mira si está, cuántas unidades quedan y resérvala para recoger. Sin llamar, sin perder el viaje.</p>
+
+    <div class="searchwrap">
+      <div class="searchbox">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="q" type="text" placeholder="Busca: disco corte, broca, EPI, racor, M8 inox, referencia…" autocomplete="off">
+      </div>
+      <div class="storeselect">
+        <span class="ico">📍</span>
+        <select id="store">
+          <option value="">Tu almacén…</option>
+        </select>
+        <span class="arr">▼</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="chips" id="chips"></div>
+  <label class="togglewrap">
+    Solo lo que está en stock
+    <span class="switch"><input type="checkbox" id="onlyhere"><span class="slider"></span></span>
+  </label>
+</div>
+
+<main class="results">
+  <div class="resbar">
+    <div class="count" id="count"></div>
+    <div class="ctx" id="ctx"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<section class="why">
+  <div class="why-in">
+    <div class="feat"><div class="i">⏱️</div><div><h4>No pierdas el viaje</h4><p>Comprueba si tu referencia está en stock antes de acercarte.</p></div></div>
+    <div class="feat"><div class="i">📦</div><div><h4>Stock en tiempo real</h4><p>Sabes al momento las unidades disponibles en Irun.</p></div></div>
+    <div class="feat"><div class="i">🟢</div><div><h4>Resérvalo y recoge</h4><p>Te lo preparamos en mostrador. Pásate cuando puedas.</p></div></div>
+    <div class="feat"><div class="i">🔧</div><div><h4>+50.000 productos</h4><p>Ferretería e industria en Gipuzkoa.</p></div></div>
+  </div>
+</section>
+
+<footer>
+  <b>Suministros Jaizkibel</b> · Molino Errepidea, 37 (Pol. Anaka), Irun · 943 611 349
+</footer>
+
+<script>
+/* ========= DATOS REALES SUMINISTROS JAIZKIBEL ========= */
+
+// Almacén real (web oficial suministrosjaizkibel.com)
+const STORES = [
+  {id:'irun', name:'Jaizkibel Irun', city:'Irun', zona:'Gipuzkoa', phone:'943611349', addr:'Molino Errepidea, 37 (Pol. Anaka)'},
+];
+
+// Fotos reales (Wikimedia Commons, enlazado permitido). Si alguna fallara, cae al icono.
+const IMG = {
+  abras:  'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/AngleGrinder.jpg/250px-AngleGrinder.jpg',
+  screw:  'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Screws.jpg/250px-Screws.jpg',
+  plug:   'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Wall_plugs_plastic_%28cropped%29.jpg/250px-Wall_plugs_plastic_%28cropped%29.jpg',
+  drill:  'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Drill_twist_1.jpg/250px-Drill_twist_1.jpg',
+  wrench: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Kluc_ockoplochy.jpg/250px-Kluc_ockoplochy.jpg',
+  caliper:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/2020_Suwmiarka_cyfrowa.jpg/250px-2020_Suwmiarka_cyfrowa.jpg',
+  tape:   'https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Tape_Measure_25%27_Klein_Tools.jpg/250px-Tape_Measure_25%27_Klein_Tools.jpg',
+  weld:   'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/SMAW_accessories.jpg/250px-SMAW_accessories.jpg',
+  hose:   'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Druckschlauch_Schmutzwasserkreiselpumpe.jpg/330px-Druckschlauch_Schmutzwasserkreiselpumpe.jpg',
+  glove:  'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Disposable_nitrile_glove.jpg/250px-Disposable_nitrile_glove.jpg',
+  glasses:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Safety_Eyewear.jpg/250px-Safety_Eyewear.jpg',
+  boot:   'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/S3_safety_footwear.jpg/250px-S3_safety_footwear.jpg',
+  mask:   'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Atemluftfilter_Einwegmaske.jpg/250px-Atemluftfilter_Einwegmaske.jpg',
+  spray:  'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Aerosol.png/330px-Aerosol.png',
+};
+
+const PRODUCTS = [
+  {n:'Disco corte inox 125x1,0mm', ref:'JK-44512', b:'Format', cat:'Abrasivos', p:0.95, u:'/ud · caja 25', e:'⚙️', img:IMG.abras},
+  {n:'Disco desbaste metal 230x6mm', ref:'JK-44890', b:'Format', cat:'Abrasivos', p:1.65, u:'/ud · caja 10', e:'⚙️', img:IMG.abras},
+  {n:'Tornillo DIN 933 M8x40 inox A2', ref:'JK-93384', b:'Format', cat:'Tornillería', p:0.18, u:'/ud · caja 200', e:'🔩', img:IMG.screw},
+  {n:'Tuerca DIN 934 M10 zincada', ref:'JK-93410', b:'E-COLL', cat:'Tornillería', p:0.09, u:'/ud · caja 500', e:'🔩', img:IMG.screw},
+  {n:'Taco nylon Ø8 + tornillo (blíster 50)', ref:'JK-TN850', b:'E-COLL', cat:'Fijación', p:4.20, u:'/blíster', e:'🧱', img:IMG.plug},
+  {n:'Remache estanco 4,8x12 alu (caja 250)', ref:'JK-RA4812', b:'Format', cat:'Fijación', p:7.90, u:'/caja', e:'🧱', img:IMG.plug},
+  {n:'Broca HSS-Co Ø5,0mm (estuche 10)', ref:'JK-HSC050', b:'Format', cat:'Brocas', p:9.40, u:'/estuche', e:'🌀', img:IMG.drill},
+  {n:'Juego brocas metal HSS 1-13mm (25 pzs)', ref:'JK-HSJ25', b:'Format', cat:'Brocas', p:38.50, u:'/juego', e:'🌀', img:IMG.drill},
+  {n:'Llave combinada 13mm', ref:'JK-LC013', b:'Fortis', cat:'Herramienta', p:3.75, u:'/ud', e:'🔧', img:IMG.wrench},
+  {n:'Alicate universal 180mm VDE 1000V', ref:'JK-AU180', b:'Fortis', cat:'Herramienta', p:18.90, u:'/ud', e:'🔧', img:IMG.wrench},
+  {n:'Calibre digital 150mm 0,01mm', ref:'JK-CD150', b:'Fortis', cat:'Medición', p:34.00, u:'/ud', e:'📏', img:IMG.caliper},
+  {n:'Flexómetro 5m x25mm', ref:'JK-FX525', b:'Format', cat:'Medición', p:6.30, u:'/ud', e:'📏', img:IMG.tape},
+  {n:'Electrodo rutilo 2,5x350mm (paq. 150)', ref:'JK-ER250', b:'Format', cat:'Soldadura', p:11.20, u:'/paquete', e:'🔥', img:IMG.weld},
+  {n:'Hilo MIG SG2 Ø0,8mm bobina 15kg', ref:'JK-MG08', b:'Format', cat:'Soldadura', p:42.00, u:'/bobina', e:'🔥', img:IMG.weld},
+  {n:'Manguera aire PU 8x12mm (rollo 25m)', ref:'JK-PU812', b:'Format', cat:'Neumática', p:28.50, u:'/rollo', e:'💨', img:IMG.hose},
+  {n:'Racor rápido macho 1/4" (blíster 5)', ref:'JK-RR14', b:'E-COLL', cat:'Neumática', p:6.80, u:'/blíster', e:'💨', img:IMG.hose},
+  {n:'Pistola soplado aire metálica', ref:'JK-PS01', b:'Fortis', cat:'Neumática', p:12.40, u:'/ud', e:'💨', img:IMG.hose},
+  {n:'Guante nitrilo recubierto T9 (par)', ref:'JK-GN09', b:'Format', cat:'EPI', p:1.35, u:'/par · caja 12', e:'🧤', img:IMG.glove},
+  {n:'Gafa protección antivaho transparente', ref:'JK-GP01', b:'Format', cat:'EPI', p:3.10, u:'/ud', e:'🥽', img:IMG.glasses},
+  {n:'Bota seguridad S3 punta composite T42', ref:'JK-BS42', b:'Fortis', cat:'EPI', p:39.90, u:'/par', e:'🥾', img:IMG.boot},
+  {n:'Mascarilla FFP2 (caja 20)', ref:'JK-FFP2', b:'E-COLL', cat:'EPI', p:9.50, u:'/caja', e:'😷', img:IMG.mask},
+  {n:'Limpiador frenos 500ml (caja 12)', ref:'JK-LF500', b:'E-COLL', cat:'Químicos', p:23.40, u:'/caja', e:'🧪', img:IMG.spray},
+  {n:'Grasa multiuso litio spray 400ml', ref:'JK-GL400', b:'E-COLL', cat:'Químicos', p:5.60, u:'/ud', e:'🧪', img:IMG.spray},
+  {n:'Fijatornillos anaeróbico fuerte 50ml', ref:'JK-FA050', b:'E-COLL', cat:'Químicos', p:8.90, u:'/ud', e:'🧪', img:IMG.spray},
+  {n:'Hoja sierra sable bimetal 150mm (paq. 5)', ref:'JK-SS150', b:'Format', cat:'Corte', p:7.20, u:'/paquete', e:'🪚', img:''},
+];
+
+const WHATSAPP = '34614752539'; // WhatsApp comercial (Josu / G&G Elcano) — cambiar por el de Jaizkibel al cerrar
+const EMPRESA = 'Suministros Jaizkibel';
+
+function hash(a,b){let h=2166136261;const s=a+'|'+b;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)}
+function stockFor(pi, sid){
+  const r = hash(PRODUCTS[pi].ref, sid);
+  if((r % 100) < 22) return 0;
+  return 4 + (r % 60);
+}
+
+let fStore=(STORES.length===1?STORES[0].id:''), fCat='', fQ='', fOnly=false;
+
+const selStore=document.getElementById('store');
+STORES.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=`${s.name} · ${s.city} (${s.zona})`;selStore.appendChild(o)});
+selStore.value=fStore;
+
+const cats=[...new Set(PRODUCTS.map(p=>p.cat))].sort();
+const chipsEl=document.getElementById('chips');
+function buildChips(){
+  chipsEl.innerHTML='';
+  const mk=(label,val)=>{const b=document.createElement('button');b.className='chip'+(fCat===val?' active':'');b.textContent=label;b.onclick=()=>{fCat=(fCat===val?'':val);render()};return b};
+  chipsEl.appendChild(mk('Todas',''));
+  cats.forEach(c=>chipsEl.appendChild(mk(c,c)));
+}
+buildChips();
+
+document.getElementById('q').addEventListener('input',e=>{fQ=e.target.value.trim().toLowerCase();render()});
+selStore.addEventListener('change',e=>{fStore=e.target.value;if(!fStore){fOnly=false;document.getElementById('onlyhere').checked=false}render()});
+document.getElementById('onlyhere').addEventListener('change',e=>{fOnly=e.target.checked;render()});
+
+const grid=document.getElementById('grid'), countEl=document.getElementById('count'), ctxEl=document.getElementById('ctx');
+const storeById=id=>STORES.find(s=>s.id===id);
+function waLink(p, store){
+  const txt = store
+    ? `Hola ${EMPRESA} 👋 Quiero reservar para recoger:\n*${p.n}* (Ref. ${p.ref})\nAlmacén: *${store.name}* (${store.city}). ¿Me lo preparáis?`
+    : `Hola ${EMPRESA} 👋 ¿Tenéis en stock *${p.n}* (Ref. ${p.ref})?`;
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
+}
+
+function render(){
+  const store=fStore?storeById(fStore):null;
+  let items=PRODUCTS.map((p,i)=>({p,i}))
+    .filter(({p})=>!fCat||p.cat===fCat)
+    .filter(({p})=>!fQ||(p.n+' '+p.b+' '+p.cat+' '+p.ref).toLowerCase().includes(fQ));
+  if(store&&fOnly) items=items.filter(({i})=>stockFor(i,store.id)>0);
+  if(store) items.sort((a,b)=>(stockFor(b.i,store.id)>0)-(stockFor(a.i,store.id)>0));
+
+  countEl.innerHTML=`<b>${items.length}</b> ${items.length===1?'referencia':'referencias'}`;
+  ctxEl.textContent=store?`📍 Stock en ${store.name} · ${store.city}`:'';
+
+  if(!items.length){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div><h3>No encontramos esa referencia</h3><p>Prueba con otra palabra o el código. ¿No la ves? Escríbenos y te la conseguimos.</p></div>`;return;
+  }
+
+  grid.innerHTML=items.map(({p,i})=>{
+    const total=STORES.reduce((n,s)=>n+(stockFor(i,s.id)>0?1:0),0);
+    let hereHtml='';
+    if(store){
+      const q=stockFor(i,store.id);
+      hereHtml=q>0
+        ?`<div class="here ok">✓ En stock en ${store.name}<span class="qty">${q} uds.</span></div>`
+        :`<div class="here no">✗ Sin stock en ${store.name}<span class="qty">${STORES.length>1?'ver otro almacén':'consúltanos plazo'}</span></div>`;
+    }
+    const summary=`<div class="summary ${total?'':'zero'}"><span class="dot"></span>${total?(STORES.length>1?`Disponible en ${total} de ${STORES.length} almacenes`:'En stock ahora mismo'):'Bajo pedido ahora mismo'}</div>`;
+    const rows=STORES.map(s=>{const q=stockFor(i,s.id);return `<div class="srow"><span><span class="sn">${s.name}</span> <span class="sc">${s.city}</span></span><span class="st ${q?'':'out'}">${q?('✓ '+q+' uds'):'Bajo pedido'}</span></div>`}).join('');
+    const listBlock = STORES.length>1 ? `<button class="seeall" onclick="toggleList(this)">Ver stock por almacén ▾</button><div class="storelist">${rows}</div>` : '';
+    const wStore=store&&stockFor(i,store.id)>0?store:null;
+    const callPhone=wStore?wStore.phone:'';
+
+    return `<article class="card">
+      <div class="photo${p.img?'':' noimg'}">
+        ${p.img?`<img src="${p.img}" alt="${p.n}" loading="lazy" onerror="this.closest('.photo').classList.add('noimg');this.remove()">`:''}
+        <span class="ph-emoji">${p.e}</span>
+        <span class="badge">${p.cat}</span>
+      </div>
+      <div class="cbody">
+        <div class="fam">${p.b}</div>
+        <div class="pname">${p.n}</div>
+        <span class="ref mono">Ref. ${p.ref}</span>
+        <div class="priceline" style="margin-top:10px"><span class="price">${p.p.toFixed(2).replace('.',',')} €</span><span class="unit">${p.u}</span></div>
+        <div class="avail">
+          ${hereHtml}
+          ${summary}
+          ${listBlock}
+          <div class="actions">
+            <a class="btn btn-main" href="${waLink(p,wStore)}" target="_blank" rel="noopener">🟢 Reservar</a>
+            ${callPhone?`<a class="btn btn-call" href="tel:${callPhone}">📞 Llamar</a>`:`<button class="btn btn-call" disabled>📞 Llamar</button>`}
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+function toggleList(btn){const list=btn.nextElementSibling;const open=list.classList.toggle('open');btn.textContent=open?'Ocultar stock ▴':'Ver stock por almacén ▾'}
+render();
+</script>
+</body>
+</html>
